@@ -454,14 +454,14 @@
                      <select id="fuelType" onchange="window.updateFuelPriceDisplay(); window.calcLiters();"></select>
                      <div id="fuelPriceDisplay" style="margin-top: 5px; font-size: 0.85rem; color: var(--accent); font-weight: bold; display: none;"></div>
                  </div>
-                 <div class="form-group"><label>المبلغ المدفوع (ج.م)</label><input type="number" id="fuelCost" class="input-highlight" required placeholder="المبلغ" oninput="window.calcLiters()"></div>
+                 <div class="form-group"><label>المبلغ المدفوع (ج.م)</label><input type="number" id="fuelCost" class="input-highlight" required inputmode="decimal" step="1" placeholder="المبلغ" oninput="window.calcLiters()"></div>
                  <div class="form-group">
                      <label>الكمية (لتر) - تُحسب تلقائياً</label>
                      <input type="number" step="0.01" min="0.1" id="fuelLiters" required placeholder="يمكنك تعديلها يدوياً">
                  </div>
                  <div class="form-group">
                      <label>طريقة الدفع</label>
-                     <select id="payMethod" onchange="window.toggleReceiptCam()"></select>
+                     <select id="payMethod" onchange="window.toggleReceiptCam(); window.calcLiters();"></select>
                  </div>
                  <div class="form-group" id="receiptCamContainer" style="display: none;">
                      <label>صورة الفاتورة / الإيصال</label>
@@ -509,7 +509,7 @@
                          <option value="غيار زيت">غيار زيت 🛢️</option>
                          <option value="ميكانيكا">ميكانيكا ⚙️</option>
                          <option value="كهرباء">كهرباء ⚡</option>
-                         <option value="كاوتش">كاوتش 🛞</option>
+                         <option value="كاوتش">كاوتش 🛞</option><option value="عفشة">عفشة 🔩</option><option value="بطارية">بطارية 🔋</option>
                          <option value="أخرى">أخرى 🔧</option>
                      </select>
                  </div>
@@ -636,7 +636,7 @@
                      <option value="all">كل الأقسام</option><option value="وقود">وقود ⛽</option><option value="صيانة">صيانة 🔧</option><option value="أخرى">أخرى 📦</option>
                  </select>
                  <select id="logFilterSubType" style="flex:1; padding:8px; border-radius:6px; border:1px solid #ccc; outline:none; display:none;" onchange="window.renderLogsSidebar()">
-                     <option value="all">كل الصيانة</option><option value="غيار زيت">غيار زيت 🛢️</option><option value="ميكانيكا">ميكانيكا ⚙️</option><option value="كهرباء">كهرباء ⚡</option><option value="كاوتش">كاوتش 🛞</option>
+                     <option value="all">كل الصيانة</option><option value="غيار زيت">غيار زيت 🛢️</option><option value="ميكانيكا">ميكانيكا ⚙️</option><option value="كهرباء">كهرباء ⚡</option><option value="كاوتش">كاوتش 🛞</option><option value="عفشة">عفشة 🔩</option><option value="بطارية">بطارية 🔋</option>
                  </select>
              </div>
              
@@ -652,21 +652,13 @@
                  <button type="button" onclick="window.clearLogFilters()" style="background:var(--danger); color:white; border:none; padding:5px 10px; border-radius:6px; font-size:0.75rem; cursor:pointer; font-weight:bold;">إلغاء الفلتر ✖</button>
              </div>
              
-             <button type="button" id="logsSyncBtn" onclick="window.backupData()"
-                 style="display:none; width:100%; background:#007bff; color:white; border:none; border-radius:10px; padding:11px 10px; margin:0 0 6px; font-weight:800; font-size:0.9rem; cursor:pointer;">
-                 ☁️ رفع التسجيلات (حفظ احتياطي)
-             </button>
-             
-             <button type="button" onclick="document.getElementById('excelFileInput').click()"
-                 style="width:100%; background:#2b6cb0; color:white; border:none; border-radius:10px; padding:11px 10px; margin:0 0 6px; font-weight:800; font-size:0.9rem; cursor:pointer;">
-                 📥 استيراد بيانات من شيت إكسل
-             </button>
+             <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:6px;">
+                 <button type="button" id="logsPullBtn" onclick="window.pullLogsFromCloud()" title="تحميل السجل من السحابة ودمجه" style="background:#805ad5; border:none; border-radius:8px; padding:8px 4px; margin:0; font-weight:800; font-size:0.78rem; line-height:1.3; cursor:pointer; color:white; width:100%;">☁️ تحميل السجل</button>
+                 <button type="button" id="logsSyncBtn" onclick="window.backupData()" title="رفع التسجيلات (حفظ احتياطي)" style="opacity:0.45; background:#007bff; border:none; border-radius:8px; padding:8px 4px; margin:0; font-weight:800; font-size:0.78rem; line-height:1.3; cursor:pointer; color:white; width:100%;">⬆️ رفع التسجيلات</button>
+                 <button type="button" onclick="document.getElementById('excelFileInput').click()" title="استيراد بيانات من شيت إكسل" style="background:#2b6cb0; border:none; border-radius:8px; padding:8px 4px; margin:0; font-weight:800; font-size:0.78rem; line-height:1.3; cursor:pointer; color:white; width:100%;">📥 استيراد إكسل</button>
+                 <button type="button" onclick="window.exportLogsToExcel()" title="تصدير شيت إكسل للفترة المحددة" style="background:var(--accent); border:none; border-radius:8px; padding:8px 4px; margin:0; font-weight:800; font-size:0.78rem; line-height:1.3; cursor:pointer; color:white; width:100%;">📊 تصدير إكسل</button>
+             </div>
              <input type="file" id="excelFileInput" accept=".xls,.xlsx" style="display:none;" onchange="window.importLogsFromExcel(this)">
-
-             <button type="button" onclick="window.exportLogsToExcel()"
-                 style="width:100%; background:var(--accent); color:white; border:none; border-radius:10px; padding:11px 10px; margin:0 0 6px; font-weight:800; font-size:0.9rem; cursor:pointer;">
-                 📊 تصدير شيت إكسل (للفترة المحددة)
-             </button>
              
              <div id="pendingSyncCount" style="text-align:center; font-size:0.82rem; font-weight:800; color:var(--text-muted); margin-bottom:10px;">
                  التسجيلات غير المرفوعة: 0
@@ -894,6 +886,7 @@
              firebase.initializeApp(firebaseConfig);
          }
          const db = firebase.firestore();
+         try { db.settings({ experimentalForceLongPolling: true, experimentalAutoDetectLongPolling: false, merge: true }); } catch (e) { console.warn('firestore settings:', e.message); }
          const auth = firebase.auth();
 
          window.togglePassword = function() {
@@ -913,6 +906,7 @@
                  if(authContainer) authContainer.style.display = 'none';
                  if(loggedInContainer) loggedInContainer.style.display = 'block';
                  if(emailDisplay) emailDisplay.innerText = user.email;
+                 setTimeout(function(){ window.offerRestoreIfEmpty(); }, 800);
                  if(msg) msg.style.display = 'none';
                  window.updatePendingSyncCount();
              } else {
@@ -990,10 +984,62 @@
          };
 
          window.isSyncing = false;
+         var BACKUP_COL = 'backup';
+         var CHUNK_SIZE = 250000;
+
+         window.cloudErrMsg = function(err) {
+             var m = (err && err.message) ? err.message : String(err);
+             if (/offline|unavailable|network/i.test(m)) return 'تعذر الاتصال بقاعدة بيانات Firebase.\nجرّب: إغلاق مانع الإعلانات أو الـVPN أو الجدار الناري/مضاد الفيروسات لهذا الموقع، أو تجربة شبكة أخرى، وتأكد من إنشاء Firestore Database في مشروع Firebase.\n(' + m + ')';
+             if (/permission/i.test(m)) return 'الصلاحيات مرفوضة: تأكد من قواعد Firestore ومن تسجيل الدخول.\n(' + m + ')';
+             return m;
+         };
+
+         window.isBackupKey = function(k) {
+             return k === APP_STATE_KEY || k === GLOBAL_SETTINGS_KEY || k === 'car_emergency_contacts' || k.startsWith('car_logs_') || k.startsWith('car_mydata_') || k.startsWith('dismissed_alerts_') || k.startsWith('car_custom_alerts_') || k.startsWith('car_faults_');
+         };
+
+         window._getCloudInfoRaw = function(uid) {
+             var userDoc = db.collection('users').doc(uid);
+             return userDoc.collection(BACKUP_COL).doc('_meta').get().then(function(m) {
+                 if (m.exists) return { exists: true, legacy: false, time: new Date(m.data().lastBackupDate || 0).getTime() || 1, meta: m.data() };
+                 return userDoc.get().then(function(d) {
+                     if (d.exists) { var dd = d.data(); return { exists: true, legacy: true, time: new Date(dd.lastBackupDate || 0).getTime() || 1, data: dd }; }
+                     return { exists: false };
+                 });
+             });
+         };
+
+         window._commitOpsRaw = function(ops) {
+             var batches = [], cur = [], size = 0;
+             ops.forEach(function(op) {
+                 if (cur.length >= 200 || size + op.size > 4000000) { batches.push(cur); cur = []; size = 0; }
+                 cur.push(op); size += op.size;
+             });
+             if (cur.length) batches.push(cur);
+             var chain = Promise.resolve();
+             batches.forEach(function(b) {
+                 chain = chain.then(function() {
+                     var batch = db.batch();
+                     b.forEach(function(op) { if (op.type === 'set') batch.set(op.ref, op.data); else batch.delete(op.ref); });
+                     return batch.commit();
+                 });
+             });
+             return chain;
+         };
+
+         window.tmo = function(p, ms) {
+             return new Promise(function(resolve, reject) {
+                 var t = setTimeout(function() { reject(new Error('انتهت مهلة الاتصال بالسحابة — Firestore غير متاح (client is offline)')); }, ms);
+                 p.then(function(v) { clearTimeout(t); resolve(v); }, function(e) { clearTimeout(t); reject(e); });
+             });
+         };
+         window.getCloudInfo = function(uid) { return window.tmo(Promise.resolve().then(function() { return window._getCloudInfoRaw(uid); }), 20000); };
+         window.commitOps = function(ops) { return window.tmo(Promise.resolve().then(function() { return window._commitOpsRaw(ops); }), 120000); };
+
          window.backupData = function(silent) {
              var user = auth.currentUser;
              if(!user) { if(!silent) alert('يجب تسجيل الدخول أولاً!'); return; }
-             if(window.isSyncing) return;
+             if(window.isSyncing) { if(!silent) alert('⏳ هناك عملية رفع جارية بالفعل، انتظر انتهاءها.'); return; }
 
              var state = JSON.parse(localStorage.getItem(APP_STATE_KEY) || '{"cars":[]}');
              if (!state.cars || state.cars.length === 0) {
@@ -1006,25 +1052,49 @@
              var originalText = btn ? btn.innerText : '';
              if(btn && !silent) { btn.innerText = "جاري الرفع... ⏳"; btn.disabled = true; }
 
-             var backup = {};
-             for(var i=0; i<localStorage.length; i++) {
-                 var k = localStorage.key(i);
-                 if(k === APP_STATE_KEY || k === GLOBAL_SETTINGS_KEY || k === 'car_emergency_contacts' || k.startsWith('car_logs_') || k.startsWith('car_mydata_') || k.startsWith('dismissed_alerts_') || k.startsWith('car_custom_alerts_') || k.startsWith('car_faults_')) {
-                     backup[k] = localStorage.getItem(k);
-                 }
-             }
              var backupDate = new Date();
-             backup.timestamp = firebase.firestore.FieldValue.serverTimestamp();
-             backup.lastBackupDate = backupDate.toISOString();
+             var ref = db.collection('users').doc(user.uid).collection(BACKUP_COL);
 
-             db.collection("users").doc(user.uid).set(backup).then(function() {
+             window.getCloudInfo(user.uid).then(function(info) {
+                 var mine = Math.max(new Date(localStorage.getItem('last_backup_date') || 0).getTime(), new Date(localStorage.getItem('last_restore_date') || 0).getTime());
+                 if (info.exists && info.time > mine) {
+                     if (silent) throw { skip: true };
+                     if (!confirm('⚠️ توجد نسخة سحابية أحدث من آخر مزامنة لهذا الجهاز (ربما من جهاز آخر).\nالرفع الآن سيستبدلها ببيانات هذا الجهاز.\n\nيفضل الضغط على إلغاء ثم «استرجاع» أولاً.\nهل تريد الرفع على أي حال؟')) throw { skip: true };
+                 }
+                 var ops = [], newIds = {}, keys = [];
+                 for (var i = 0; i < localStorage.length; i++) {
+                     var k = localStorage.key(i);
+                     if (!window.isBackupKey(k)) continue;
+                     var val = localStorage.getItem(k) || '';
+                     var parts = Math.max(1, Math.ceil(val.length / CHUNK_SIZE));
+                     keys.push(k);
+                     for (var p = 0; p < parts; p++) {
+                         var id = k + '--' + p;
+                         newIds[id] = true;
+                         var chunk = val.substr(p * CHUNK_SIZE, CHUNK_SIZE);
+                         ops.push({ type: 'set', ref: ref.doc(id), data: { key: k, part: p, total: parts, value: chunk }, size: chunk.length * 2 + 200 });
+                     }
+                 }
+                 return window.commitOps(ops).then(function() {
+                     return window.tmo(ref.get(), 30000);
+                 }).then(function(snap) {
+                     var dels = [];
+                     snap.forEach(function(d) { if (d.id !== '_meta' && !newIds[d.id]) dels.push({ type: 'delete', ref: d.ref, size: 100 }); });
+                     return window.commitOps(dels);
+                 }).then(function() {
+                     return window.tmo(ref.doc('_meta').set({ version: 2, keys: keys, lastBackupDate: backupDate.toISOString(), timestamp: firebase.firestore.FieldValue.serverTimestamp() }), 30000);
+                 });
+             }).then(function() {
                  localStorage.setItem('last_backup_date', backupDate.toISOString());
                  window.updateSyncInfo();
                  if(!silent) alert('✅ تم الرفع وحفظ البيانات بنجاح!');
                  window.markAllLogsSyncedLocally();
              }).catch(function(err) {
-                 if(!silent) alert('❌ خطأ في الرفع:\n' + err.message);
-             }).finally(function() {
+                 if (err && err.skip) return;
+                 var msg = (err && err.message) ? err.message : String(err);
+                 if (!silent) alert('❌ خطأ في الرفع:\n' + window.cloudErrMsg(err));
+                 else { var el = document.getElementById('pendingSyncCount'); if (el) el.innerText += ' — ⚠️ تعذر الرفع التلقائي'; console.warn(msg); }
+             }).then(function() {
                  window.isSyncing = false;
                  if(btn && !silent) { btn.innerText = originalText; btn.disabled = false; }
              });
@@ -1050,45 +1120,277 @@
                  '<br>⬇️ آخر استرجاع: ' + formatDate(localStorage.getItem('last_restore_date'));
          };
 
-         window.restoreData = function() {
+         // === معالجة تجاوز حصة localStorage (غالباً بسبب الصور Base64) ===
+         window.isQuotaError = function(e) {
+             return e && (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED' ||
+                 (e.code === 22 || e.code === 1014) ||
+                 (String(e.message || '').toLowerCase().indexOf('quota') !== -1) ||
+                 (String(e.message || '').toLowerCase().indexOf('exceeded') !== -1));
+         };
+
+         window.stripImagesFromValue = function(key, valueStr) {
+             try {
+                 if (key.indexOf('car_logs_') === 0) {
+                     var logs = JSON.parse(valueStr || '[]');
+                     if (!Array.isArray(logs)) return valueStr;
+                     for (var i = 0; i < logs.length; i++) {
+                         var l = logs[i];
+                         if (l.odoImg) delete l.odoImg;
+                         if (l.receiptImg) delete l.receiptImg;
+                         if (l.img) delete l.img;
+                         if (l.image) delete l.image;
+                     }
+                     return JSON.stringify(logs);
+                 }
+                 if (key.indexOf('car_mydata_') === 0) {
+                     var data = JSON.parse(valueStr || '{}');
+                     if (data.carImg) delete data.carImg;
+                     if (data.dlFront) delete data.dlFront;
+                     if (data.dlBack) delete data.dlBack;
+                     if (data.vlFront) delete data.vlFront;
+                     if (data.vlBack) delete data.vlBack;
+                     return JSON.stringify(data);
+                 }
+                 if (key.indexOf('car_faults_') === 0) {
+                     var faults = JSON.parse(valueStr || '[]');
+                     if (Array.isArray(faults)) {
+                         for (var f = 0; f < faults.length; f++) {
+                             if (faults[f].img) delete faults[f].img;
+                             if (faults[f].image) delete faults[f].image;
+                         }
+                         return JSON.stringify(faults);
+                     }
+                 }
+             } catch (err) {}
+             return valueStr;
+         };
+
+         window.safeSetItem = function(key, value) {
+             try {
+                 localStorage.setItem(key, value);
+                 return { ok: true, stripped: false };
+             } catch (e) {
+                 if (!window.isQuotaError(e)) throw e;
+                 var stripped = window.stripImagesFromValue(key, value);
+                 if (stripped === value) {
+                     // لم نستطع تقليص الحجم أكثر
+                     return { ok: false, stripped: false, error: e };
+                 }
+                 try {
+                     localStorage.setItem(key, stripped);
+                     return { ok: true, stripped: true };
+                 } catch (e2) {
+                     if (!window.isQuotaError(e2)) throw e2;
+                     return { ok: false, stripped: true, error: e2 };
+                 }
+             }
+         };
+
+         window.applyRestoredData = function(map) {
+             var keysToRemove = [];
+             for (var i = 0; i < localStorage.length; i++) {
+                 var k = localStorage.key(i);
+                 if (window.isBackupKey(k)) keysToRemove.push(k);
+             }
+             keysToRemove.forEach(function(k) { localStorage.removeItem(k); });
+
+             var strippedKeys = [];
+             var failedKeys = [];
+             var savedCount = 0;
+
+             for (var key in map) {
+                 if (!window.isBackupKey(key)) continue;
+                 var result = window.safeSetItem(key, map[key]);
+                 if (result.ok) {
+                     savedCount++;
+                     if (result.stripped) strippedKeys.push(key);
+                 } else {
+                     failedKeys.push(key);
+                 }
+             }
+
+             // محاولة أخيرة للمفاتيح الفاشلة: حذف أي مفتاح غير أساسي لتحرير مساحة ثم إعادة المحاولة بعد التجريد
+             if (failedKeys.length > 0) {
+                 var nonEssential = [];
+                 for (var j = 0; j < localStorage.length; j++) {
+                     var nk = localStorage.key(j);
+                     if (nk && (nk.indexOf('dismissed_alerts_') === 0 || nk === 'last_backup_date' || nk === 'last_restore_date')) {
+                         nonEssential.push(nk);
+                     }
+                 }
+                 nonEssential.forEach(function(nk) { localStorage.removeItem(nk); });
+
+                 for (var fi = 0; fi < failedKeys.length; fi++) {
+                     var fk = failedKeys[fi];
+                     var strippedVal = window.stripImagesFromValue(fk, map[fk]);
+                     try {
+                         localStorage.setItem(fk, strippedVal);
+                         savedCount++;
+                         if (strippedVal !== map[fk]) strippedKeys.push(fk);
+                         failedKeys[fi] = null;
+                     } catch (e3) {
+                         // يبقى فاشلاً
+                     }
+                 }
+                 failedKeys = failedKeys.filter(function(x) { return x !== null; });
+             }
+
+             try {
+                 localStorage.setItem('last_restore_date', new Date().toISOString());
+             } catch (e) {}
+
+             window.updateSyncInfo();
+
+             var msg = '';
+             if (failedKeys.length === 0 && strippedKeys.length === 0) {
+                 msg = '✅ تم استرجاع البيانات بنجاح!';
+             } else if (failedKeys.length === 0 && strippedKeys.length > 0) {
+                 msg = '✅ تم استرجاع البيانات بنجاح.\n\n' +
+                     '⚠️ ملاحظة: مساحة التخزين المحلية للمتصفح ممتلئة، لذا تم استرجاع السجلات والبيانات النصية بدون الصور المرفقة (صور العداد / الفواتير / الرخص).\n' +
+                     'البيانات الكاملة (بما فيها الصور) ما زالت محفوظة في السحابة ويمكن استرجاعها لاحقاً بعد تفريغ مساحة أو من جهاز آخر.';
+             } else {
+                 msg = '⚠️ تم استرجاع جزء من البيانات فقط.\n\n' +
+                     'نجحت: ' + savedCount + ' مفتاح / فشلت: ' + failedKeys.length + '\n' +
+                     (strippedKeys.length ? 'تم إزالة الصور من بعض المفاتيح لتوفير المساحة.\n' : '') +
+                     'السبب الشائع: امتلاء مساحة التخزين المحلية (~5 ميجا) بسبب الصور.\n' +
+                     'الحل: احذف صوراً قديمة من السجلات أو استخدم جهازاً/متصفحاً بمساحة أكبر، ثم أعد الاسترجاع.';
+             }
+             alert(msg);
+             window.location.reload();
+         };
+
+         window.restoreData = function(skipConfirm) {
              var user = auth.currentUser;
-             if(!user) return;
-             
-             if(!confirm('⚠️ تحذير: استرجاع البيانات سيقوم باستبدال النسخة الموجودة حالياً بالنسخة السحابية. هل أنت متأكد؟')) return;
+             if(!user) { alert('يجب تسجيل الدخول أولاً!'); return; }
+
+             if(skipConfirm !== true && !confirm('⚠️ تحذير: استرجاع البيانات سيقوم باستبدال النسخة الموجودة حالياً بالنسخة السحابية. هل أنت متأكد؟')) return;
 
              var btn = document.querySelector('button[onclick="window.restoreData()"]');
-             var originalText = btn.innerText;
-             btn.innerText = "جاري الاسترجاع... ⏳"; btn.disabled = true;
+             var originalText = btn ? btn.innerText : '';
+             if(btn) { btn.innerText = "جاري الاسترجاع... ⏳"; btn.disabled = true; }
 
-             db.collection("users").doc(user.uid).get().then(function(doc) {
-                 if (doc.exists) {
-                     var data = doc.data();
-                     var keysToRemove = [];
-                     for(var i=0; i<localStorage.length; i++) {
-                         var k = localStorage.key(i);
-                         if(k === APP_STATE_KEY || k === GLOBAL_SETTINGS_KEY || k === 'car_emergency_contacts' || k.startsWith('car_logs_') || k.startsWith('car_mydata_') || k.startsWith('dismissed_alerts_') || k.startsWith('car_custom_alerts_') || k.startsWith('car_faults_')) {
-                             keysToRemove.push(k);
+             var ref = db.collection('users').doc(user.uid).collection(BACKUP_COL);
+             window.getCloudInfo(user.uid).then(function(info) {
+                 if (!info.exists) { alert('ℹ️ لا توجد نسخة احتياطية محفوظة لهذا الحساب!'); return; }
+                 if (info.legacy) { window.applyRestoredData(info.data); return; }
+                 return window.tmo(ref.get(), 30000).then(function(snap) {
+                     var groups = {};
+                     snap.forEach(function(d) {
+                         if (d.id === '_meta') return;
+                         var x = d.data();
+                         if (!groups[x.key]) groups[x.key] = { total: x.total, parts: {} };
+                         groups[x.key].parts[x.part] = x.value;
+                     });
+                     var map = {};
+                     var keys = info.meta.keys || Object.keys(groups);
+                     for (var i = 0; i < keys.length; i++) {
+                         var g = groups[keys[i]];
+                         if (!g) throw new Error('النسخة السحابية غير مكتملة (' + keys[i] + ')، أعد الرفع من الجهاز الأصلي.');
+                         var txt = '';
+                         for (var p = 0; p < g.total; p++) {
+                             if (g.parts[p] === undefined) throw new Error('النسخة السحابية غير مكتملة، أعد الرفع من الجهاز الأصلي.');
+                             txt += g.parts[p];
                          }
+                         map[keys[i]] = txt;
                      }
-                     keysToRemove.forEach(function(k){ localStorage.removeItem(k); });
-
-                     for(var key in data) {
-                         if(key !== 'timestamp') {
-                             localStorage.setItem(key, data[key]);
-                         }
-                     }
-                     localStorage.setItem('last_restore_date', new Date().toISOString());
-                     window.updateSyncInfo();
-                     alert('✅ تم استرجاع البيانات بنجاح!');
-                     window.location.reload(); 
-                 } else {
-                     alert('ℹ️ لا توجد نسخة احتياطية محفوظة لهذا الحساب!');
-                 }
+                     window.applyRestoredData(map);
+                 });
              }).catch(function(err) {
-                 alert('❌ خطأ في الاسترجاع:\n' + err.message);
-             }).finally(function() {
-                 btn.innerText = originalText; btn.disabled = false;
+                 alert('❌ خطأ في الاسترجاع:\n' + window.cloudErrMsg(err));
+             }).then(function() {
+                 if(btn) { btn.innerText = originalText; btn.disabled = false; }
              });
+         };
+
+         window.fetchCloudMap = function(uid) {
+             var ref = db.collection('users').doc(uid).collection(BACKUP_COL);
+             return window.getCloudInfo(uid).then(function(info) {
+                 if (!info.exists) return null;
+                 if (info.legacy) return info.data;
+                 return window.tmo(ref.get(), 30000).then(function(snap) {
+                     var groups = {};
+                     snap.forEach(function(d) {
+                         if (d.id === '_meta') return;
+                         var x = d.data();
+                         if (!groups[x.key]) groups[x.key] = { total: x.total, parts: {} };
+                         groups[x.key].parts[x.part] = x.value;
+                     });
+                     var map = {};
+                     var keys = info.meta.keys || Object.keys(groups);
+                     for (var i = 0; i < keys.length; i++) {
+                         var g = groups[keys[i]];
+                         if (!g) throw new Error('النسخة السحابية غير مكتملة، أعد الرفع من الجهاز الأصلي.');
+                         var txt = '';
+                         for (var p = 0; p < g.total; p++) {
+                             if (g.parts[p] === undefined) throw new Error('النسخة السحابية غير مكتملة، أعد الرفع من الجهاز الأصلي.');
+                             txt += g.parts[p];
+                         }
+                         map[keys[i]] = txt;
+                     }
+                     return map;
+                 });
+             });
+         };
+
+         window.pullLogsFromCloud = function() {
+             var user = auth.currentUser;
+             if (!user) { alert('يجب تسجيل الدخول أولاً من (الحساب وتسجيل الدخول) في القائمة الرئيسية.'); return; }
+             if (navigator.onLine === false) { alert('لا يوجد اتصال بالإنترنت.'); return; }
+             var btn = document.getElementById('logsPullBtn');
+             var orig = btn ? btn.innerText : '';
+             if (btn) { btn.innerText = 'جاري التحميل... ⏳'; btn.disabled = true; }
+             window.fetchCloudMap(user.uid).then(function(map) {
+                 if (!map) { alert('ℹ️ لا توجد نسخة سحابية لهذا الحساب.'); return; }
+                 var added = 0, newCars = 0;
+                 var cloudState = {};
+                 try { cloudState = JSON.parse(map[APP_STATE_KEY] || '{}'); } catch (e) {}
+                 var localState = JSON.parse(localStorage.getItem(APP_STATE_KEY) || '{"cars":[]}');
+                 if (!localState.cars) localState.cars = [];
+                 var anyStripped = false;
+                 (cloudState.cars || []).forEach(function(c) {
+                     var exists = localState.cars.some(function(lc) { return lc.id === c.id; });
+                     if (!exists) {
+                         localState.cars.push(c); newCars++;
+                         if (map['car_mydata_' + c.id]) {
+                             var rMy = window.safeSetItem('car_mydata_' + c.id, map['car_mydata_' + c.id]);
+                             if (rMy.stripped) anyStripped = true;
+                         }
+                     }
+                 });
+                 Object.keys(map).forEach(function(k) {
+                     if (k.indexOf('car_logs_') !== 0) return;
+                     var cloudLogs = [], localLogs = [];
+                     try { cloudLogs = JSON.parse(map[k] || '[]'); } catch (e) { return; }
+                     try { localLogs = JSON.parse(localStorage.getItem(k) || '[]'); } catch (e) {}
+                     var ids = {};
+                     localLogs.forEach(function(l) { ids[l.id] = true; });
+                     cloudLogs.forEach(function(l) { if (!ids[l.id]) { l.synced = true; localLogs.push(l); added++; } });
+                     var rLog = window.safeSetItem(k, JSON.stringify(localLogs));
+                     if (rLog.stripped) anyStripped = true;
+                 });
+                 window.safeSetItem(APP_STATE_KEY, JSON.stringify(localState));
+                 window.updateDashboard();
+                 window.renderLogsSidebar();
+                 window.renderLandingScreen();
+                 var extra = anyStripped ? '\n\n⚠️ تم حفظ بعض البيانات بدون الصور بسبب امتلاء مساحة التخزين المحلية.' : '';
+                 if (added === 0 && newCars === 0) alert('ℹ️ السجل محدّث، لا توجد تسجيلات جديدة في السحابة.' + extra);
+                 else alert('✅ تم تحميل ' + added + ' تسجيل' + (newCars ? ' و ' + newCars + ' سيارة جديدة' : '') + ' من السحابة.' + (newCars ? '\nارجع للرئيسية 🏠 واختر السيارة لتظهر سجلاتها.' : '') + extra);
+             }).catch(function(err) {
+                 alert('❌ تعذر تحميل السجل:\n' + window.cloudErrMsg(err));
+             }).then(function() {
+                 if (btn) { btn.innerText = orig; btn.disabled = false; }
+             });
+         };
+
+         window.offerRestoreIfEmpty = function() {
+             try {
+                 var state = JSON.parse(localStorage.getItem(APP_STATE_KEY) || '{"cars":[]}');
+                 if (state.cars && state.cars.length > 0) return;
+                 var user = auth.currentUser; if(!user) return;
+                 window.getCloudInfo(user.uid).then(function(info) {
+                     if (info.exists && confirm('☁️ تم العثور على نسخة احتياطية لحسابك ولا توجد بيانات على هذا الجهاز.\nهل تريد استرجاعها الآن؟')) window.restoreData(true);
+                 }).catch(function(){});
+             } catch(e) {}
          };
 
          window.markAllLogsSyncedLocally = function() {
@@ -1099,7 +1401,7 @@
                      var logs = JSON.parse(localStorage.getItem(logsKey) || '[]');
                      var updated = false;
                      logs.forEach(function(l) { if(!l.synced) { l.synced = true; updated = true; } });
-                     if(updated) localStorage.setItem(logsKey, JSON.stringify(logs));
+                     if(updated) window.safeSetItem(logsKey, JSON.stringify(logs));
                  });
              }
              window.updatePendingSyncCount();
@@ -1219,6 +1521,8 @@
          };
          // === نهاية كود سجل الأعطال ===
 
+         window.stripIcons = function(t) { return String(t || '').replace(/[\u{1F000}-\u{1FAFF}\u{2190}-\u{2BFF}\uFE0F\u200D]/gu, '').trim(); };
+
          window.importLogsFromExcel = function(input) {
              if (!window.activeCarId) {
                  alert('يرجى فتح السيارة أولاً لاستيراد البيانات إليها.');
@@ -1250,8 +1554,8 @@
                          if (cells.length < 5) continue;
 
                          var dateVal = cells[0] ? cells[0].innerText.trim() : '';
-                         var typeVal = cells[1] ? cells[1].innerText.trim() : '';
-                         var subCategoryVal = cells[2] ? cells[2].innerText.trim() : '';
+                         var typeVal = cells[1] ? window.stripIcons(cells[1].innerText) : '';
+                         var subCategoryVal = cells[2] ? window.stripIcons(cells[2].innerText) : '';
                          var descVal = cells[3] ? cells[3].innerText.trim() : '';
                          var odoVal = cells[4] ? cells[4].innerText.trim() : '';
                          var locVal = cells[5] ? cells[5].innerText.trim() : '';
@@ -1708,16 +2012,23 @@
              return JSON.parse(localStorage.getItem(window.getLogsKey()) || '[]');
           };
          window.saveLogs = function(logs) {
-              try {
-                 localStorage.setItem(window.getLogsKey(), JSON.stringify(logs));
+              var key = window.getLogsKey();
+              var value = JSON.stringify(logs);
+              var result = window.safeSetItem(key, value);
+              if (result.ok) {
+                  if (result.stripped) {
+                      // أعد قراءة النسخة المجردة حتى تبقى الذاكرة متسقة
+                      try { logs = JSON.parse(localStorage.getItem(key) || '[]'); } catch (e) {}
+                      alert('⚠️ تم حفظ السجل بدون الصور المرفقة لأن مساحة التخزين المحلية ممتلئة.\nيمكنك لاحقاً حذف سجلات قديمة أو صور غير ضرورية لتوفير مساحة.');
+                  }
                   window.updateDashboard();
                   window.updatePendingSyncCount();
-                  if(window.overlayStack.length > 0 && window.overlayStack[window.overlayStack.length-1].id === 'logsSidebar') {
-                     window.renderLogsSidebar();
-                 }
-             } catch (e) {
-                 alert('عفواً، مساحة التخزين ممتلئة! يرجى تقليل حجم الصور.');
-             }
+                  if (window.overlayStack.length > 0 && window.overlayStack[window.overlayStack.length - 1].id === 'logsSidebar') {
+                      window.renderLogsSidebar();
+                  }
+              } else {
+                  alert('عفواً، مساحة التخزين ممتلئة تماماً! يرجى حذف بعض السجلات أو الصور القديمة ثم أعد المحاولة.');
+              }
          };
          
          window.chooseImageSource = function(wrapperId, previewId, hiddenId) {
@@ -2365,20 +2676,24 @@
                  dlFront: document.getElementById('dlFrontBase64').value, dlBack: document.getElementById('dlBackBase64').value,
                  vlExpiry: document.getElementById('vlExpiry').value, vlFront: document.getElementById('vlFrontBase64').value, vlBack: document.getElementById('vlBackBase64').value
              };
-             try {
-                 localStorage.setItem('car_mydata_' + idToSave, JSON.stringify(data));
-                 var state = JSON.parse(localStorage.getItem(APP_STATE_KEY)) || {cars: []};
-                 var carIndex = -1;
-                 for(var i=0; i<state.cars.length; i++) { if(state.cars[i].id === idToSave) { carIndex = i; break; } }
-                 if(carIndex > -1) { state.cars[carIndex].name = plateVal; } else { state.cars.push({id: idToSave, name: plateVal}); }
-                 localStorage.setItem(APP_STATE_KEY, JSON.stringify(state));
-                 alert('تم الحفظ بنجاح.');
-                 window.closeOverlay();
-                 if(document.getElementById('appScreen').style.display === 'block') { window.updateHeaderTitle(); }
-                 else { window.renderLandingScreen(); }
-             } catch (e) {
-                 alert('عفواً، مساحة التخزين ممتلئة!');
+             var r = window.safeSetItem('car_mydata_' + idToSave, JSON.stringify(data));
+             if (!r.ok) {
+                 alert('عفواً، مساحة التخزين ممتلئة تماماً! احذف صوراً قديمة ثم أعد المحاولة.');
+                 return;
              }
+             var state = JSON.parse(localStorage.getItem(APP_STATE_KEY)) || {cars: []};
+             var carIndex = -1;
+             for (var i = 0; i < state.cars.length; i++) { if (state.cars[i].id === idToSave) { carIndex = i; break; } }
+             if (carIndex > -1) { state.cars[carIndex].name = plateVal; } else { state.cars.push({id: idToSave, name: plateVal}); }
+             window.safeSetItem(APP_STATE_KEY, JSON.stringify(state));
+             if (r.stripped) {
+                 alert('تم الحفظ بنجاح بدون الصور المرفقة لأن مساحة التخزين المحلية ممتلئة.');
+             } else {
+                 alert('تم الحفظ بنجاح.');
+             }
+             window.closeOverlay();
+             if (document.getElementById('appScreen').style.display === 'block') { window.updateHeaderTitle(); }
+             else { window.renderLandingScreen(); }
          };
 
           window.loadCarContext = function() {
@@ -2415,6 +2730,7 @@
           window.toggleReceiptCam = function() {
              var method = document.getElementById('payMethod').value;
              var container = document.getElementById('receiptCamContainer');
+             var costEl = document.getElementById('fuelCost'); if (costEl) costEl.step = (method && method.indexOf('أوكتين') !== -1) ? 'any' : '1';
              if (method && (method.indexOf('فيزا') !== -1 || method.indexOf('أوكتين') !== -1)) container.style.display = 'block';
              else container.style.display = 'none';
          };
@@ -2450,12 +2766,12 @@
              var syncBtn = document.getElementById('logsSyncBtn');
              if(syncBtn) {
                  if(total > 0) {
-                     syncBtn.style.display = 'block';
+                     syncBtn.style.opacity = '1';
                      if(navigator.onLine && auth.currentUser && !window.isSyncing) {
                          window.backupData(true);
                      }
                  } else {
-                     syncBtn.style.display = 'none';
+                     syncBtn.style.opacity = '0.45';
                  }
              }
              return total;
@@ -2490,7 +2806,10 @@
              }
              var fuelLitersEl = document.getElementById('fuelLiters');
              if (price > 0 && cost > 0 && fuelLitersEl) {
-                 fuelLitersEl.value = (cost / price).toFixed(2);
+                 var payEl = document.getElementById('payMethod'); var pm = payEl ? payEl.value : '';
+                 var rawL = cost / price;
+                 if (pm.indexOf('نقدي') !== -1) fuelLitersEl.value = String(Math.max(1, Math.round(rawL)));
+                 else fuelLitersEl.value = rawL.toFixed(2);
              } else if (fuelLitersEl) {
                  fuelLitersEl.value = '';
              }
@@ -2880,6 +3199,7 @@
                  }
              }
              
+             totalCost = Math.round(totalCost*100)/100; fuelCost = Math.round(fuelCost*100)/100; serviceCost = Math.round(serviceCost*100)/100; otherCost = Math.round(otherCost*100)/100;
              var elTotal = document.getElementById('kpiTotalCost'); if(elTotal) elTotal.innerText = totalCost + ' ج.م';
              var elFuel = document.getElementById('kpiFuelCost'); if(elFuel) elFuel.innerText = fuelCost + ' ج.م';
              var elServ = document.getElementById('kpiServiceCost'); if(elServ) elServ.innerText = serviceCost + ' ج.م';
@@ -2938,25 +3258,88 @@
 
              if(filteredLogs.length === 0) { alert('لا توجد بيانات لتصديرها.'); return; }
 
-             var tableHtml = '<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8">';
-             tableHtml += '<style>td, th { text-align: center; vertical-align: middle; padding: 6px; border: 1px solid #ccc; font-family: Arial; } th { background-color: #1a365d; color: white; font-weight: bold; }</style>';
-             tableHtml += '</head><body dir="rtl"><table border="1" style="border-collapse: collapse; width: 100%;">';
-             
-             tableHtml += '<tr>';
+             var esc = function(v) { return String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
              var headers = ["التاريخ", "النوع", "القسم الفرعي", "الوصف", "قراءة العداد (كم)", "المكان / المحطة", "التكلفة (ج.م)", "الكمية (لتر)", "طريقة الدفع", "فترة التغيير (كم)"];
-             for(var h=0; h<headers.length; h++) { tableHtml += '<th>' + headers[h] + '</th>'; }
+             var typeStyle = {
+                 'وقود': { icon: '⛽', fg: '#1d4ed8', bg: '#dbeafe' },
+                 'صيانة': { icon: '🔧', fg: '#c2410c', bg: '#ffedd5' },
+                 'أخرى': { icon: '📦', fg: '#475569', bg: '#e2e8f0' }
+             };
+             var subStyle = {
+                 'غيار زيت': { icon: '🛢️', fg: '#92400e' },
+                 'ميكانيكا': { icon: '⚙️', fg: '#475569' },
+                 'كهرباء': { icon: '⚡', fg: '#b45309' },
+                 'كاوتش': { icon: '🛞', fg: '#111827' },
+                 'عفشة': { icon: '🔩', fg: '#6d28d9' },
+                 'بطارية': { icon: '🔋', fg: '#15803d' },
+                 'أخرى': { icon: '🔧', fg: '#475569' }
+             };
+             var payColor = function(v) {
+                 if (v.indexOf('نقدي') !== -1) return '#15803d';
+                 if (v.indexOf('فيزا') !== -1) return '#1d4ed8';
+                 if (v.indexOf('أوكتين') !== -1) return '#c2410c';
+                 return '#2d3748';
+             };
+             var cellBase = "font-family:'Segoe UI Emoji','Segoe UI',Arial; font-size:11pt; white-space:nowrap; text-align:center; vertical-align:middle; border:0.5pt solid #94a3b8; padding:4px;";
+
+             var rows = [];
+             var maxLen = [];
+             for (var m = 0; m < headers.length; m++) maxLen.push(headers[m].length + 3);
+             for (var j = 0; j < filteredLogs.length; j++) {
+                 var log = filteredLogs[j];
+                 var ts = typeStyle[log.type] || { icon: '', fg: '#2d3748', bg: '#ffffff' };
+                 var subRaw = log.type === 'صيانة' ? (log.serviceCategory || '') : '';
+                 var ss = subStyle[subRaw] || { icon: '', fg: '#2d3748' };
+                 var payRaw = log.payMethod || '';
+                 var texts = [
+                     log.date || '',
+                     (ts.icon ? ts.icon + ' ' : '') + (log.type || ''),
+                     subRaw ? ((ss.icon ? ss.icon + ' ' : '') + subRaw) : '',
+                     log.desc || '', log.odometer || '', log.location || '', log.cost || '0', log.liters || '', payRaw, log.interval || ''
+                 ];
+                 var zebra = (j % 2 === 0) ? '#ffffff' : '#edf2f7';
+                 var styles = [
+                     { bg: zebra, fg: '#2d3748', b: false },
+                     { bg: ts.bg, fg: ts.fg, b: true },
+                     { bg: zebra, fg: ss.fg, b: true },
+                     { bg: zebra, fg: '#2d3748', b: false },
+                     { bg: zebra, fg: '#2d3748', b: false },
+                     { bg: zebra, fg: '#2d3748', b: false },
+                     { bg: zebra, fg: '#1a365d', b: true },
+                     { bg: zebra, fg: '#2d3748', b: false },
+                     { bg: zebra, fg: payColor(payRaw), b: true },
+                     { bg: zebra, fg: '#2d3748', b: false }
+                 ];
+                 for (var q = 0; q < texts.length; q++) {
+                     var len = String(texts[q]).length + (styles[q].b ? 1 : 0);
+                     if (len > maxLen[q]) maxLen[q] = len;
+                 }
+                 rows.push({ texts: texts, styles: styles });
+             }
+             var widths = [];
+             for (var wi = 0; wi < maxLen.length; wi++) widths.push(Math.min(420, Math.max(70, Math.round(maxLen[wi] * 9.5 + 28))));
+
+             var colClass = ['txt', '', '', '', 'num0', '', 'num2', 'num2', '', ''];
+             var tableHtml = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8">';
+             tableHtml += '<!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>سجل السيارة</x:Name><x:WorksheetOptions><x:DisplayRightToLeft/><x:FreezePanes/><x:FrozenNoSplit/><x:SplitHorizontal>1</x:SplitHorizontal><x:TopRowBottomPane>1</x:TopRowBottomPane><x:ActivePane>2</x:ActivePane><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->';
+             tableHtml += '<style>td, th { white-space:nowrap; } .txt{mso-number-format:"\\@";} .num0{mso-number-format:"0";} .num2{mso-number-format:"#,##0.00";}</style>';
+             tableHtml += '</head><body dir="rtl"><table dir="rtl" border="1" cellspacing="0" cellpadding="4" style="border-collapse:collapse; direction:rtl;">';
+
+             tableHtml += '<colgroup>';
+             for (var w = 0; w < widths.length; w++) { tableHtml += '<col width="' + widths[w] + '" style="width:' + widths[w] + 'px;">'; }
+             tableHtml += '</colgroup>';
+
+             tableHtml += '<tr style="height:30px;">';
+             for (var h = 0; h < headers.length; h++) {
+                 tableHtml += '<th width="' + widths[h] + '" bgcolor="#1a365d" style="width:' + widths[h] + 'px; background:#1a365d; color:#ffffff; font-weight:bold; ' + cellBase + '"><font color="#ffffff">' + headers[h] + '</font></th>';
+             }
              tableHtml += '</tr>';
 
-             for(var j=0; j<filteredLogs.length; j++) {
-                 var log = filteredLogs[j];
-                 var subCategory = log.type === 'صيانة' ? (log.serviceCategory || '') : '';
-                 var rowData = [
-                     log.date || '', log.type || '', subCategory, log.desc || '', log.odometer || '', log.location || '', log.cost || '0', log.liters || '', log.payMethod || '', log.interval || ''
-                 ];
+             for (var r = 0; r < rows.length; r++) {
                  tableHtml += '<tr>';
-                 for(var c=0; c<rowData.length; c++) {
-                     if(c === 0) tableHtml += '<td style="mso-number-format:\'\\@\';">' + rowData[c] + '</td>';
-                     else tableHtml += '<td>' + rowData[c] + '</td>';
+                 for (var c = 0; c < rows[r].texts.length; c++) {
+                     var st = rows[r].styles[c];
+                     tableHtml += '<td' + (colClass[c] ? ' class="' + colClass[c] + '"' : '') + ' bgcolor="' + st.bg + '" style="background:' + st.bg + '; color:' + st.fg + ';' + (st.b ? ' font-weight:bold;' : '') + ' ' + cellBase + '"><font color="' + st.fg + '">' + (st.b ? '<b>' : '') + esc(rows[r].texts[c]) + (st.b ? '</b>' : '') + '</font></td>';
                  }
                  tableHtml += '</tr>';
              }
@@ -3020,7 +3403,7 @@
              
              var container = document.getElementById('sidebarLogsContainer');
              if (filteredLogs.length === 0) {
-                 container.innerHTML = '<p style="text-align:center; color:var(--text-muted);">لا توجد سجلات مطابقة.</p>';
+                 container.innerHTML = (logs.length === 0) ? '<p style="text-align:center; color:var(--text-muted); line-height:1.8;">لا توجد تسجيلات على هذا الجهاز.<br><small>إذا كانت بياناتك مسجلة على جهاز آخر: سجّل الدخول من القائمة الرئيسية ثم اضغط زر «تحميل السجل من السحابة» أعلاه.</small></p>' : '<p style="text-align:center; color:var(--text-muted);">لا توجد سجلات مطابقة.</p>';
              } else {
                  var html = '';
                  for(var j=0; j<filteredLogs.length; j++) {
@@ -3028,7 +3411,7 @@
                      var icon = '📦';
                      if (log.type === 'وقود') icon = '⛽';
                      else if (log.type === 'صيانة') {
-                         if (log.serviceCategory.indexOf('غيار زيت') !== -1) icon = '🛢️'; else if (log.serviceCategory.indexOf('ميكانيكا') !== -1) icon = '⚙️'; else if (log.serviceCategory.indexOf('كهرباء') !== -1) icon = '⚡'; else if (log.serviceCategory.indexOf('كاوتش') !== -1) icon = '🛞'; else icon = '🔧';
+                         if (log.serviceCategory.indexOf('غيار زيت') !== -1) icon = '🛢️'; else if (log.serviceCategory.indexOf('ميكانيكا') !== -1) icon = '⚙️'; else if (log.serviceCategory.indexOf('كهرباء') !== -1) icon = '⚡'; else if (log.serviceCategory.indexOf('كاوتش') !== -1) icon = '🛞'; else if (log.serviceCategory.indexOf('عفشة') !== -1) icon = '🔩'; else if (log.serviceCategory.indexOf('بطارية') !== -1) icon = '🔋'; else icon = '🔧';
                      }
                      else if (log.type === 'أخرى') {
                          if (log.desc.indexOf('غسيل') !== -1) icon = '🧽'; else if (log.desc.indexOf('ركنة') !== -1) icon = '🅿️'; else if (log.desc.indexOf('رسوم') !== -1) icon = '🎟️'; else if (log.desc.indexOf('مخالفة') !== -1) icon = '⛔'; else if (log.desc.indexOf('تراخيص') !== -1) icon = '📝';
